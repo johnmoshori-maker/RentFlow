@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RentFlow — Rental Property Rent Automation Platform</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#111827;
+      --accent:#22c55e;
+      --accent-2:#3b82f6;
+      --accent-3:#f59e0b;
+      --danger:#ef4444;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --border:#1f2937;
+      --chip:#0b132a;
+      --white:#ffffff;
+      --success:#16a34a;
+      --warning:#f97316;
+      --info:#06b6d4;
+    }
+    *{box-sizing:border-box}
+    html,body{
+      height:100%;
+      background:radial-gradient(1200px 600px at 15% 20%, #0b1024 40%, #0f172a 100%) fixed;
+      color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      margin:0;
+    }
+
+    /* Layout */
+    header{
+      position:sticky;top:0;z-index:1000;
+      backdrop-filter: blur(10px);
+      background:linear-gradient(180deg, rgba(17,24,39,0.85), rgba(17,24,39,0.6));
+      border-bottom:1px solid var(--border);
+    }
+    .nav{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 20px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:0.3px;
+    }
+    .brand .logo{
+      width:36px;height:36px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      box-shadow:0 8px 20px rgba(34,197,94,0.25);
+    }
+    .nav-links{
+      display:flex;flex-wrap:wrap;gap:8px;
+    }
+    .nav-links button{
+      background:transparent;border:1px solid var(--border);color:var(--text);
+      padding:8px 12px;border-radius:10px;cursor:pointer;
+      transition:all .2s ease; font-weight:600;
+    }
+    .nav-links button:hover{border-color:var(--accent-2); color:#dbeafe}
+    .nav-links button.active{
+      background:linear-gradient(135deg, rgba(59,130,246,0.25), rgba(34,197,94,0.2));
+      border-color:#3b82f6;
+      box-shadow:0 6px 16px rgba(59,130,246,0.25);
+    }
+
+    main{padding:22px;max-width:1200px;margin:0 auto}
+    .grid{
+      display:grid;grid-template-columns:repeat(12,1fr);gap:16px;
+    }
+    .col-12{grid-column:span 12}
+    .col-8{grid-column:span 8}
+    .col-6{grid-column:span 6}
+    .col-4{grid-column:span 4}
+    .col-3{grid-column:span 3}
+    @media (max-width:1000px){
+      .col-8,.col-6,.col-4,.col-3{grid-column:span 12}
+    }
+
+    /* Card */
+    .card{
+      background:linear-gradient(180deg, rgba(17,24,39,0.9), rgba(15,23,42,0.9));
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:16px;
+      box-shadow:0 12px 24px rgba(0,0,0,0.35);
+    }
+    .card-header{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+    }
+    .card-title{font-weight:700}
+    .subtext{color:var(--muted);font-size:12px}
+
+    /* Buttons */
+    .btn{
+      border:none;cursor:pointer;border-radius:12px;padding:10px 14px;font-weight:700;
+      transition:transform .06s ease, box-shadow .2s ease, background .2s ease; color:#0b132a;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .btn:active{transform:translateY(0)}
+    .btn-primary{background:linear-gradient(135deg,var(--accent-2),#60a5fa); color:#0b132a; box-shadow:0 8px 20px rgba(59,130,246,0.35)}
+    .btn-success{background:linear-gradient(135deg,var(--accent),#34d399); box-shadow:0 8px 20px rgba(34,197,94,0.35)}
+    .btn-warning{background:linear-gradient(135deg,var(--warning),#f59e0b); color:#0b132a; box-shadow:0 8px 20px rgba(245,158,11,0.35)}
+    .btn-danger{background:linear-gradient(135deg,var(--danger),#fb7185); color:#fff; box-shadow:0 8px 20px rgba(239,68,68,0.35)}
+    .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+    .chip{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px;border:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(11,19,42,0.9), rgba(11,19,42,0.6));
+    }
+    .chip.success{color:#a7f3d0;border-color:#065f46}
+    .chip.warning{color:#fde68a;border-color:#92400e}
+    .chip.danger{color:#fecaca;border-color:#7f1d1d}
+    .chip.info{color:#a5f3fc;border-color:#164e63}
+
+    /* Forms */
+    form .row{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    form .field{grid-column:span 6}
+    form .field.full{grid-column:span 12}
+    label{display:block;margin-bottom:6px;color:#cbd5e1;font-weight:600}
+    input,select,textarea{
+      width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);
+      background:#0b132a;color:var(--text);outline:none;
+      transition:border .2s ease, box-shadow .2s ease;
+    }
+    input:focus,select:focus,textarea:focus{border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.25)}
+    textarea{min-height:88px;resize:vertical}
+
+    /* Tables */
+    .table-wrap{overflow:auto;border-radius:12px;border:1px solid var(--border)}
+    table{width:100%;border-collapse:collapse;min-width:720px;background:#0b132a}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--border)}
+    th{position:sticky;top:0;background:#0f172a;text-align:left}
+    tr:hover td{background:#0d142e}
+
+    /* Modals */
+    .modal{
+      position:fixed;inset:0;background:rgba(2,6,23,0.7);
+      display:none;align-items:center;justify-content:center;z-index:2000;
+      animation:fadeIn .15s ease;
+    }
+    .modal.active{display:flex}
+    .modal .panel{
+      width:96%;max-width:520px;background:linear-gradient(180deg, rgba(17,24,39,0.95), rgba(15,23,42,0.95));
+      border:1px solid var(--border);border-radius:16px;padding:18px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.55); transform:translateY(10px); animation:pop .18s ease forwards;
+    }
+    @keyframes fadeIn{from{opacity:0} to{opacity:1}}
+    @keyframes pop{from{transform:translateY(10px); opacity:.8} to{transform:translateY(0); opacity:1}}
+
+    /* Notifications */
+    .toast{
+      position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:3000;
+    }
+    .toast .item{
+      background:linear-gradient(135deg, rgba(59,130,246,0.15), rgba(34,197,94,0.15));
+      border:1px solid var(--border); padding:12px 14px;border-radius:12px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.4);min-width:260px;
+      animation:slideIn .2s ease;
+    }
+    @keyframes slideIn{from{transform:translateY(12px); opacity:0} to{transform:translateY(0); opacity:1}}
+
+    /* Canvas cards */
+    .canvas-card{padding:10px}
+    canvas{width:100%;height:240px;background:#0b132a;border-radius:12px;border:1px solid var(--border)}
+
+    /* Hidden sections toggle */
+    section{display:none}
+    section.active{display:block}
+
+    /* Footer */
+    footer{padding:30px;color:var(--muted);text-align:center}
+  </style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <div>RentFlow</div>
+        <div class="subtext">Automation for modern landlords</div>
+      </div>
+    </div>
+    <div class="nav-links" id="nav-links">
+      <button data-target="dashboard" class="active">Dashboard</button>
+      <button data-target="tenants">Tenant Management</button>
+      <button data-target="payments">Payments</button>
+      <button data-target="expenses">Expenses</button>
+      <button data-target="maintenance">Maintenance</button>
+      <button data-target="vacancies">Vacancies</button>
+      <button data-target="reports">Reports</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="active">
+    <div class="grid">
+      <div class="col-8">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Landlord dashboard</div>
+            <div>
+              <button class="btn btn-primary" onclick="printPage()">Export to PDF</button>
+            </div>
+          </div>
+          <div class="grid">
+            <div class="col-6">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">KPIs</div>
+                </div>
+                <div style="display:flex; gap:12px; flex-wrap:wrap">
+                  <div class="chip info"><span>Occupancy:</span><span id="kpi-occupancy">0%</span></div>
+                  <div class="chip success"><span>Collected:</span><span id="kpi-collected">KES 0</span></div>
+                  <div class="chip warning"><span>Arrears:</span><span id="kpi-arrears">KES 0</span></div>
+                  <div class="chip"><span>Net Profit:</span><span id="kpi-profit">KES 0</span></div>
+                </div>
+                <div class="subtext" style="margin-top:10px">Updated in real-time as you add tenants, payments, and expenses</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card canvas-card">
+                <div class="card-header">
+                  <div class="card-title">Monthly revenue</div>
+                </div>
+                <canvas id="chartRevenue"></canvas>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="card canvas-card">
+                <div class="card-header">
+                  <div class="card-title">Income vs expenses</div>
+                </div>
+                <canvas id="chartIncomeExpenses"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="card-header">
+            <div class="card-title">Reminder history</div>
+            <div>
+              <span class="chip info">Logs simulated SMS reminders</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="table-reminders">
+              <thead>
+              <tr>
+                <th>Time</th>
+                <th>Tenant</th>
+                <th>Message</th>
+              </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Quick actions</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <button class="btn btn-success" onclick="openModal('modal-tenant')">Add tenant</button>
+            <button class="btn btn-primary" onclick="navigate('payments')">Record payment</button>
+            <button class="btn btn-warning" onclick="openModal('modal-expense')">Add expense</button>
+            <button class="btn btn-ghost" onclick="navigate('maintenance')">New maintenance ticket</button>
+          </div>
+          <hr style="border-color:var(--border); opacity:.5; margin:16px 0">
+          <div>
+            <div class="subtext">Latest receipts</div>
+            <div class="table-wrap">
+              <table id="table-recent-receipts">
+                <thead><tr><th>Receipt</th><th>Tenant</th><th>Amount</th><th>Date</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-header">
+            <div class="card-title">Arrears list</div>
+          </div>
+          <div class="table-wrap">
+            <table id="table-arrears">
+              <thead><tr><th>Tenant</th><th>Due</th><th>Paid</th><th>Balance</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- TENANTS -->
+  <section id="tenants">
+    <div class="grid">
+      <div class="col-12 card">
+        <div class="card-header">
+          <div class="card-title">Tenant management</div>
+          <div>
+            <button class="btn btn-success" onclick="openModal('modal-tenant')">Add tenant</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="table-tenants">
+            <thead>
+            <tr>
+              <th>Name</th>
+              <th>Unit</th>
+              <th>Phone</th>
+              <th>Monthly rent</th>
+              <th>Deposit</th>
+              <th>Lease period</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-12 card" style="margin-top:16px">
+        <div class="card-header">
+          <div class="card-title">Tenant statements</div>
+          <div>
+            <button class="btn btn-primary" onclick="printPage()">Export statements (PDF)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="table-statements">
+            <thead>
+            <tr>
+              <th>Tenant</th>
+              <th>Rent due (KES)</th>
+              <th>Paid (KES)</th>
+              <th>Balance (KES)</th>
+              <th>Deposit (KES)</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAYMENTS -->
+  <section id="payments">
+    <div class="grid">
+      <div class="col-12 card">
+        <div class="card-header">
+          <div class="card-title">Payments</div>
+          <div>
+            <span class="chip success">Simulated M-Pesa STK Push</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="table-payments-tenants">
+            <thead><tr>
+              <th>Tenant</th><th>Unit</th><th>Monthly rent</th><th>Due date</th><th>Status</th><th>Actions</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-12 card" style="margin-top:16px">
+        <div class="card-header">
+          <div class="card-title">Payment history</div>
+        </div>
+        <div class="table-wrap">
+          <table id="table-payments">
+            <thead><tr><th>Date</th><th>Receipt</th><th>Tenant</th><th>Amount</th><th>Method</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-12 card" style="margin-top:16px">
+        <div class="card-header">
+          <div class="card-title">Receipts</div>
+        </div>
+        <div class="table-wrap">
+          <table id="table-receipts">
+            <thead><tr><th>Receipt No</th><th>Date</th><th>Tenant</th><th>Amount (KES)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPENSES -->
+  <section id="expenses">
+    <div class="grid">
+      <div class="col-4 card">
+        <div class="card-header">
+          <div class="card-title">Add expense</div>
+        </div>
+        <form id="form-expense">
+          <div class="row">
+            <div class="field full">
+              <label>Type of expense</label>
+              <input type="text" id="expense-type" placeholder="Repairs, Cleaning, Security..." required />
+            </div>
+            <div class="field">
+              <label>Amount (KES)</label>
+              <input type="number" id="expense-amount" required />
+            </div>
+            <div class="field">
+              <label>Date</label>
+              <input type="date" id="expense-date" required />
+            </div>
+            <div class="field full">
+              <label>Notes</label>
+              <textarea id="expense-notes" placeholder="Optional"></textarea>
+            </div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px">
+            <button class="btn btn-warning" type="submit">Save expense</button>
+            <button class="btn btn-ghost" type="reset">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-8 card">
+        <div class="card-header">
+          <div class="card-title">Expenses list</div>
+          <div style="display:flex; gap:8px">
+            <span class="chip info">Total income: <span id="sum-income">KES 0</span></span>
+            <span class="chip warning">Total expenses: <span id="sum-expenses">KES 0</span></span>
+            <span class="chip success">Net profit: <span id="sum-profit">KES 0</span></span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="table-expenses">
+            <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Notes</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAINTENANCE -->
+  <section id="maintenance">
+    <div class="grid">
+      <div class="col-6 card">
+        <div class="card-header">
+          <div class="card-title">Submit maintenance issue</div>
+        </div>
+        <form id="form-maintenance">
+          <div class="row">
+            <div class="field">
+              <label>Tenant name</label>
+              <input type="text" id="m-tenant" placeholder="e.g., Jane Doe" required />
+            </div>
+            <div class="field">
+              <label>Unit</label>
+              <input type="text" id="m-unit" placeholder="e.g., A-12" required />
+            </div>
+            <div class="field full">
+              <label>Issue type</label>
+              <select id="m-type" required>
+                <option value="Water leakage">Water leakage</option>
+                <option value="Broken window">Broken window</option>
+                <option value="Electricity issue">Electricity issue</option>
+                <option value="Other">Custom message</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Description</label>
+              <textarea id="m-desc" placeholder="Describe the issue" required></textarea>
+            </div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px">
+            <button class="btn btn-primary" type="submit">Generate ticket</button>
+            <button class="btn btn-ghost" type="reset">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-6 card">
+        <div class="card-header">
+          <div class="card-title">Caretaker dashboard</div>
+        </div>
+        <div class="table-wrap">
+          <table id="table-maintenance">
+            <thead><tr><th>Ticket ID</th><th>Tenant</th><th>Unit</th><th>Date</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VACANCIES -->
+  <section id="vacancies">
+    <div class="grid">
+      <div class="col-6 card">
+        <div class="card-header">
+          <div class="card-title">Vacancy management</div>
+          <div><span class="chip">Mark units as vacant from tenant table</span></div>
+        </div>
+        <div class="table-wrap">
+          <table id="table-vacancies">
+            <thead><tr><th>Unit</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-6 card">
+        <div class="card-header">
+          <div class="card-title">Prospective tenants</div>
+        </div>
+        <form id="form-prospect">
+          <div class="row">
+            <div class="field">
+              <label>Name</label>
+              <input type="text" id="p-name" required />
+            </div>
+            <div class="field">
+              <label>Phone number</label>
+              <input type="tel" id="p-phone" required />
+            </div>
+            <div class="field">
+              <label>Preferred unit</label>
+              <input type="text" id="p-unit" />
+            </div>
+            <div class="field">
+              <label>Budget (KES)</label>
+              <input type="number" id="p-budget" />
+            </div>
+            <div class="field full">
+              <label>Notes</label>
+              <textarea id="p-notes" placeholder="What are they looking for?"></textarea>
+            </div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px">
+            <button class="btn btn-success" type="submit">Add lead</button>
+            <button class="btn btn-ghost" type="reset">Reset</button>
+          </div>
+        </form>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-header"><div class="card-title">Leads list</div></div>
+          <div class="table-wrap">
+            <table id="table-prospects">
+              <thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Preferred unit</th><th>Budget</th><th>Notes</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="reports">
+    <div class="grid">
+      <div class="col-12 card">
+        <div class="card-header">
+          <div class="card-title">Reports & analytics</div>
+          <div><button class="btn btn-primary" onclick="printPage()">Export to PDF</button></div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap">
+          <span class="chip success">Total rent collected: <span id="r-collected">KES 0</span></span>
+          <span class="chip warning">Arrears summary: <span id="r-arrears">KES 0</span></span>
+          <span class="chip info">Occupancy rate: <span id="r-occupancy">0%</span></span>
+        </div>
+
+        <div class="grid" style="margin-top:12px">
+          <div class="col-6 card canvas-card">
+            <div class="card-title">Monthly revenue bar chart</div>
+            <canvas id="chartRevenue2"></canvas>
+          </div>
+          <div class="col-6 card canvas-card">
+            <div class="card-title">Late-paying tenants ranking</div>
+            <canvas id="chartLate"></canvas>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-header"><div class="card-title">Expense vs income comparison</div></div>
+          <div class="grid">
+            <div class="col-12 card canvas-card">
+              <canvas id="chartComparison"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  RentFlow © 2025 — Built for classy landlords in Kenya. All data stored in-memory for demo.
+</footer>
+
+<!-- Modals -->
+<div class="modal" id="modal-tenant">
+  <div class="panel">
+    <div class="card-header">
+      <div class="card-title">Add / Edit tenant</div>
+      <button class="btn btn-ghost" onclick="closeModal('modal-tenant')">Close</button>
+    </div>
+    <form id="form-tenant">
+      <input type="hidden" id="tenant-id" />
+      <div class="row">
+        <div class="field">
+          <label>Name</label>
+          <input type="text" id="t-name" required />
+        </div>
+        <div class="field">
+          <label>House/Unit number</label>
+          <input type="text" id="t-unit" required />
+        </div>
+        <div class="field">
+          <label>Phone number</label>
+          <input type="tel" id="t-phone" required />
+        </div>
+        <div class="field">
+          <label>Monthly rent (KES)</label>
+          <input type="number" id="t-rent" required />
+        </div>
+        <div class="field">
+          <label>Deposit (KES)</label>
+          <input type="number" id="t-deposit" required />
+        </div>
+        <div class="field">
+          <label>Lease start date</label>
+          <input type="date" id="t-start" required />
+        </div>
+        <div class="field">
+          <label>Lease end date</label>
+          <input type="date" id="t-end" required />
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px">
+        <button class="btn btn-success" type="submit">Save tenant</button>
+        <button class="btn btn-ghost" type="button" onclick="document.getElementById('form-tenant').reset()">Reset</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="modal-stk">
+  <div class="panel">
+    <div class="card-header">
+      <div class="card-title">Simulated M-Pesa STK Push</div>
+      <button class="btn btn-ghost" onclick="closeModal('modal-stk')">Cancel</button>
+    </div>
+    <div id="stk-details" class="subtext" style="margin-bottom:8px">Enter your PIN to confirm</div>
+    <form id="form-stk">
+      <input type="hidden" id="stk-tenant-id" />
+      <input type="hidden" id="stk-amount" />
+      <div class="row">
+        <div class="field full">
+          <label>Enter M-Pesa PIN</label>
+          <input type="password" id="stk-pin" placeholder="****" required />
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px">
+        <button class="btn btn-primary" type="submit">Confirm payment</button>
+        <button class="btn btn-ghost" type="button" onclick="closeModal('modal-stk')">Close</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="modal-expense">
+  <div class="panel">
+    <div class="card-header">
+      <div class="card-title">Quick add expense</div>
+      <button class="btn btn-ghost" onclick="closeModal('modal-expense')">Close</button>
+    </div>
+    <form id="form-expense-modal">
+      <div class="row">
+        <div class="field full">
+          <label>Type of expense</label>
+          <input type="text" id="expense-type-m" required />
+        </div>
+        <div class="field">
+          <label>Amount (KES)</label>
+          <input type="number" id="expense-amount-m" required />
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="expense-date-m" required />
+        </div>
+        <div class="field full">
+          <label>Notes</label>
+          <textarea id="expense-notes-m" placeholder="Optional"></textarea>
+        </div>
+      </div>
+      <div style="margin-top:10px; display:flex; gap:8px">
+        <button class="btn btn-warning" type="submit">Save expense</button>
+        <button class="btn btn-ghost" type="button" onclick="closeModal('modal-expense')">Close</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========= In-memory data (simulated database) ========= */
+const tenants = []; // {id,name,unit,phone,rent,deposit,start,end,status,paidThisMonth,paidHistory:[]}
+const payments = []; // {date,receiptNo,tenantId,tenantName,amount,method}
+const receipts = []; // {receiptNo,date,tenantName,amount}
+const reminders = []; // {time,tenantName,message}
+const expenses = []; // {date,type,amount,notes,id}
+const tickets = []; // {id,tenant,unit,date,description,status}
+const prospects = []; // {date,name,phone,unit,budget,notes}
+
+let receiptCounter = 1000;
+
+/* ========= Utilities ========= */
+const fmtKES = (n) => `KES ${Number(n||0).toLocaleString()}`;
+const todayStr = () => new Date().toISOString().slice(0,10);
+const getMonthKey = (date) => {
+  const d = date ? new Date(date) : new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+};
+const dueDateForMonth = (tenant, date=new Date())=>{
+  // Due date set to lease start day each month
+  const start = new Date(tenant.start);
+  const day = start.getDate();
+  const d = new Date(date.getFullYear(), date.getMonth(), Math.min(day, 28)); // safe
+  return d.toISOString().slice(0,10);
+};
+const statusOfTenant = (t)=>{
+  const now = new Date();
+  const start = new Date(t.start);
+  const end = new Date(t.end);
+  if (!t.name || !t.unit) return 'Vacant';
+  if (now > end) return 'Expired';
+  if (now >= start && now <= end) return 'Active';
+  return 'Vacant';
+};
+const showToast = (msg)=>{
+  const wrap = document.getElementById('toast');
+  const item = document.createElement('div');
+  item.className='item';
+  item.textContent=msg;
+  wrap.appendChild(item);
+  setTimeout(()=>{item.style.opacity='0'; item.style.transform='translateY(8px)';}, 3200);
+  setTimeout(()=>{wrap.removeChild(item)}, 3600);
+};
+const navigate = (id)=>{
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('#nav-links button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.target === id);
+  });
+  renderAll();
+};
+const openModal = (id)=>document.getElementById(id).classList.add('active');
+const closeModal = (id)=>document.getElementById(id).classList.remove('active');
+const printPage = ()=>window.print();
+
+/* ========= Rendering ========= */
+function renderTenants(){
+  const tbody = document.querySelector('#table-tenants tbody');
+  tbody.innerHTML='';
+  tenants.forEach(t=>{
+    const tr = document.createElement('tr');
+    const st = statusOfTenant(t);
+    tr.innerHTML = `
+      <td>${t.name}</td>
+      <td>${t.unit}</td>
+      <td>${t.phone}</td>
+      <td>${fmtKES(t.rent)}</td>
+      <td>${fmtKES(t.deposit)}</td>
+      <td>${t.start} → ${t.end}</td>
+      <td><span class="chip ${st==='Active'?'success':st==='Expired'?'warning':'info'}">${st}</span></td>
+      <td style="display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="sendReminder(${t.id})">Send reminder</button>
+        <button class="btn btn-success" onclick="startSTK(${t.id})">Pay rent</button>
+        <button class="btn btn-ghost" onclick="editTenant(${t.id})">Edit</button>
+        <button class="btn btn-danger" onclick="deleteTenant(${t.id})">Delete</button>
+        <button class="btn btn-warning" onclick="markVacant(${t.id})">Mark vacant</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Statements
+  const sbody = document.querySelector('#table-statements tbody');
+  sbody.innerHTML='';
+  tenants.forEach(t=>{
+    const monthKey = getMonthKey();
+    const paid = (t.paidHistory||[]).filter(p=>p.monthKey===monthKey).reduce((a,b)=>a+b.amount,0);
+    const due = t.rent || 0;
+    const balance = Math.max(0, due - paid);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${t.name}</td>
+      <td>${due}</td>
+      <td>${paid}</td>
+      <td>${balance}</td>
+      <td>${t.deposit||0}</td>
+    `;
+    sbody.appendChild(tr);
+  });
+
+  // Payments page list
+  const ptbody = document.querySelector('#table-payments-tenants tbody');
+  ptbody.innerHTML='';
+  tenants.forEach(t=>{
+    const st = statusOfTenant(t);
+    const dueDate = dueDateForMonth(t);
+    const monthKey = getMonthKey();
+    const paid = (t.paidHistory||[]).filter(p=>p.monthKey===monthKey).reduce((a,b)=>a+b.amount,0);
+    const balance = Math.max(0, (t.rent||0) - paid);
+    const paidStatus = balance===0 ? '<span class="chip success">Paid</span>' : `<span class="chip warning">Due: ${fmtKES(balance)}</span>`;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${t.name}</td>
+      <td>${t.unit}</td>
+      <td>${fmtKES(t.rent)}</td>
+      <td>${dueDate}</td>
+      <td>${paidStatus}</td>
+      <td style="display:flex; gap:8px">
+        <button class="btn btn-primary" onclick="sendReminder(${t.id})">Remind</button>
+        <button class="btn btn-success" onclick="startSTK(${t.id}, ${balance || t.rent})">Pay</button>
+      </td>
+    `;
+    ptbody.appendChild(tr);
+  });
+
+  // Vacancies list
+  const vtbody = document.querySelector('#table-vacancies tbody');
+  vtbody.innerHTML='';
+  tenants.forEach(t=>{
+    const st = statusOfTenant(t);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${t.unit}</td>
+      <td>${st==='Vacant' ? '<span class="chip info">Vacant</span>' : '<span class="chip success">Occupied</span>'}</td>
+      <td>${st==='Vacant' ? '<button class="btn btn-success" onclick="fillVacant(\''+t.unit+'\')">Add tenant</button>' : '<button class="btn btn-warning" onclick="markVacant('+t.id+')">Vacate</button>'}</td>
+    `;
+    vtbody.appendChild(tr);
+  });
+}
+
+function renderReminders(){
+  const tbody = document.querySelector('#table-reminders tbody');
+  tbody.innerHTML='';
+  reminders.slice().reverse().forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.time}</td><td>${r.tenantName}</td><td>${r.message}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderPayments(){
+  const tbody = document.querySelector('#table-payments tbody');
+  tbody.innerHTML='';
+  payments.slice().reverse().forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.date}</td>
+      <td>${p.receiptNo}</td>
+      <td>${p.tenantName}</td>
+      <td>${fmtKES(p.amount)}</td>
+      <td>${p.method}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const rbody = document.querySelector('#table-receipts tbody');
+  rbody.innerHTML='';
+  receipts.slice().reverse().forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.receiptNo}</td><td>${r.date}</td><td>${r.tenantName}</td><td>${fmtKES(r.amount)}</td>`;
+    rbody.appendChild(tr);
+  });
+
+  const recentBody = document.querySelector('#table-recent-receipts tbody');
+  recentBody.innerHTML='';
+  receipts.slice(-5).reverse().forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.receiptNo}</td><td>${r.tenantName}</td><td>${fmtKES(r.amount)}</td><td>${r.date}</td>`;
+    recentBody.appendChild(tr);
+  });
+}
+
+function renderExpenses(){
+  const tbody = document.querySelector('#table-expenses tbody');
+  tbody.innerHTML='';
+  expenses.slice().reverse().forEach(e=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${e.date}</td><td>${e.type}</td><td>${fmtKES(e.amount)}</td><td>${e.notes||''}</td>
+      <td><button class="btn btn-danger" onclick="deleteExpense(${e.id})">Delete</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderTickets(){
+  const tbody = document.querySelector('#table-maintenance tbody');
+  tbody.innerHTML='';
+  tickets.slice().reverse().forEach(t=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${t.id}</td>
+      <td>${t.tenant}</td>
+      <td>${t.unit}</td>
+      <td>${t.date}</td>
+      <td>${t.description}</td>
+      <td><span class="chip ${t.status==='Open'?'warning':t.status==='In Progress'?'info':'success'}">${t.status}</span></td>
+      <td style="display:flex; gap:8px; flex-wrap:wrap">
+        ${t.status!=='Resolved' ? `<button class="btn btn-primary" onclick="updateTicket(${t.id}, 'In Progress')">In Progress</button>`:``}
+        ${t.status!=='Resolved' ? `<button class="btn btn-success" onclick="updateTicket(${t.id}, 'Resolved')">Resolve</button>`:``}
+        ${t.status==='Resolved' ? `<button class="btn btn-ghost" disabled>Closed</button>`:``}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderProspects(){
+  const tbody = document.querySelector('#table-prospects tbody');
+  tbody.innerHTML='';
+  prospects.slice().reverse().forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${p.date}</td><td>${p.name}</td><td>${p.phone}</td><td>${p.unit||''}</td><td>${p.budget||''}</td><td>${p.notes||''}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderKPI(){
+  const totalUnits = tenants.length;
+  const occupied = tenants.filter(t=>statusOfTenant(t)!=='Vacant').length;
+  const occupancyRate = totalUnits ? Math.round((occupied/totalUnits)*100) : 0;
+
+  const monthKey = getMonthKey();
+  const collected = tenants.reduce((sum,t)=>{
+    const paid = (t.paidHistory||[]).filter(p=>p.monthKey===monthKey).reduce((a,b)=>a+b.amount,0);
+    return sum+paid;
+  },0);
+  const arrearsSum = tenants.reduce((sum,t)=>{
+    const due = t.rent||0;
+    const paid = (t.paidHistory||[]).filter(p=>p.monthKey===monthKey).reduce((a,b)=>a+b.amount,0);
+    return sum + Math.max(0, due - paid);
+  },0);
+  const expensesSum = expenses.reduce((a,b)=>a+Number(b.amount||0),0);
+  const profit = collected - expensesSum;
+
+  document.getElementById('kpi-occupancy').textContent = `${occupancyRate}%`;
+  document.getElementById('kpi-collected').textContent = fmtKES(collected);
+  document.getElementById('kpi-arrears').textContent = fmtKES(arrearsSum);
+  document.getElementById('kpi-profit').textContent = fmtKES(profit);
+
+  document.getElementById('sum-income').textContent = fmtKES(collected);
+  document.getElementById('sum-expenses').textContent = fmtKES(expensesSum);
+  document.getElementById('sum-profit').textContent = fmtKES(profit);
+
+  document.getElementById('r-collected').textContent = fmtKES(collected);
+  document.getElementById('r-arrears').textContent = fmtKES(arrearsSum);
+  document.getElementById('r-occupancy').textContent = `${occupancyRate}%`;
+
+  // Arrears table
+  const abody = document.querySelector('#table-arrears tbody');
+  abody.innerHTML='';
+  tenants.forEach(t=>{
+    const paid = (t.paidHistory||[]).filter(p=>p.monthKey===monthKey).reduce((a,b)=>a+b.amount,0);
+    const balance = Math.max(0, (t.rent||0) - paid);
+    if(balance>0){
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${t.name}</td><td>${t.rent||0}</td><td>${paid}</td><td>${balance}</td>`;
+      abody.appendChild(tr);
+    }
+  });
+}
+
+function renderCharts(){
+  // Simple canvas drawing without libraries
+
+  function drawBarChart(canvasId, labels, values, colors){
+    const c = document.getElementById(canvasId);
+    if(!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.width = c.clientWidth;
+    const H = c.height = c.clientHeight;
+    ctx.clearRect(0,0,W,H);
+    const pad = 40, barW = Math.max(20, (W - pad*2) / values.length - 10);
+    const maxVal = Math.max(...values, 1);
+    // axes
+    ctx.strokeStyle='#334155'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, H-pad); ctx.lineTo(W-pad, H-pad); ctx.stroke();
+    // bars
+    values.forEach((v,i)=>{
+      const x = pad + i*(barW+10) + 10;
+      const h = (H - pad*2) * (v / maxVal);
+      const y = H - pad - h;
+      ctx.fillStyle = colors[i % colors.length];
+      const grd = ctx.createLinearGradient(x,y,x,y+h);
+      grd.addColorStop(0, ctx.fillStyle);
+      grd.addColorStop(1, '#0ea5e9');
+      ctx.fillStyle = grd;
+      ctx.fillRect(x,y,barW,h);
+      // label
+      ctx.fillStyle='#93c5fd';
+      ctx.font='12px sans-serif';
+      ctx.fillText(labels[i], x, H-pad+16);
+      ctx.fillStyle='#a7f3d0';
+      ctx.fillText(values[i], x, y-4);
+    });
+  }
+
+  function drawStackedBars(canvasId, labels, series){
+    const c = document.getElementById(canvasId);
+    if(!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.width = c.clientWidth;
+    const H = c.height = c.clientHeight;
+    ctx.clearRect(0,0,W,H);
+    const pad = 40, groupW = Math.max(30, (W - pad*2) / labels.length - 10);
+    const totals = labels.map((_,i)=>series.reduce((s, srs)=>s+(srs.values[i]||0),0));
+    const maxVal = Math.max(...totals,1);
+    // axes
+    ctx.strokeStyle='#334155'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
+    labels.forEach((lab,i)=>{
+      const x = pad + i*(groupW+10) + 10;
+      let y = H - pad;
+      series.forEach(srs=>{
+        const h = (H - pad*2) * ((srs.values[i]||0) / maxVal);
+        y -= h;
+        ctx.fillStyle = srs.color;
+        ctx.fillRect(x,y,groupW,h);
+      });
+      ctx.fillStyle='#93c5fd';
+      ctx.font='12px sans-serif';
+      ctx.fillText(lab, x, H-pad+16);
+      ctx.fillStyle='#a7f3d0';
+      ctx.fillText(totals[i], x, y-4);
+    });
+  }
+
+  function drawRank(canvasId, labels, values){
+    const c = document.getElementById(canvasId);
+    if(!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.width = c.clientWidth;
+    const H = c.height = c.clientHeight;
+    ctx.clearRect(0,0,W,H);
+    const pad = 30, rowH = Math.max(26, (H - pad*2) / labels.length);
+    const maxVal = Math.max(...values, 1);
+    labels.forEach((lab,i)=>{
+      const y = pad + i*rowH;
+      const w = (W - pad*2) * (values[i]/maxVal);
+      const grd = ctx.createLinearGradient(pad,y,pad+w,y);
+      grd.addColorStop(0,'#f59e0b'); grd.addColorStop(1,'#ef4444');
+      ctx.fillStyle = grd;
+      ctx.fillRect(pad,y, w, rowH-8);
+      ctx.fillStyle='#fff';
+      ctx.font='12px sans-serif';
+      ctx.fillText(`${lab} — ${values[i]} days late`, pad+8, y+rowH/2);
+    });
+  }
+
+  // Data for charts
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const revenueByMonth = new Array(12).fill(0);
+  payments.forEach(p=>{
+    const m = new Date(p.date).getMonth();
+    revenueByMonth[m] += Number(p.amount||0);
+  });
+  drawBarChart('chartRevenue', months, revenueByMonth, ['#22c55e','#3b82f6','#f59e0b']);
+  drawBarChart('chartRevenue2', months, revenueByMonth, ['#3b82f6','#22c55e','#06b6d4']);
+
+  const monthKey = getMonthKey();
+  const income = tenants.reduce((sum,t)=>{
+    const paid = (t.paidHistory||[]).filter(p=>p.monthKey===monthKey).reduce((a,b)=>a+b.amount,0);
+    return sum+paid;
+  },0);
+  const expenseSum = expenses.reduce((a,b)=>a+Number(b.amount||0),0);
+  drawStackedBars('chartIncomeExpenses', ['This month'], [
+    {values:[income], color:'#22c55e'},
+    {values:[expenseSum], color:'#ef4444'}
+  ]);
+
+  // Comparison chart (income vs expenses across months)
+  const expensesByMonth = new Array(12).fill(0);
+  expenses.forEach(e=>{
+    const m = e.date ? new Date(e.date).getMonth() : new Date().getMonth();
+    expensesByMonth[m] += Number(e.amount||0);
+  });
+  drawStackedBars('chartComparison', months, [
+    {values:revenueByMonth, color:'#22c55e'},
+    {values:expensesByMonth, color:'#ef4444'}
+  ]);
+
+  // Late ranking: approximate days late = days since due if unpaid
+  const labels = [], values = [];
+  tenants.forEach(t=>{
+    const dueDate = new Date(dueDateForMonth(t));
+    const monthPaid = (t.paidHistory||[]).some(p=>p.monthKey===monthKey && p.amount>=t.rent);
+    if(!monthPaid){
+      const daysLate = Math.max(0, Math.floor((new Date() - dueDate)/ (1000*60*60*24)));
+      labels.push(t.name);
+      values.push(daysLate);
+    }
+  });
+  drawRank('chartLate', labels.length?labels:['No late payers'], values.length?values:[0]);
+}
+
+function renderAll(){
+  renderTenants();
+  renderReminders();
+  renderPayments();
+  renderExpenses();
+  renderTickets();
+  renderProspects();
+  renderKPI();
+  renderCharts();
+}
+
+/* ========= Actions ========= */
+function saveTenant(e){
+  e.preventDefault();
+  const id = document.getElementById('tenant-id').value;
+  const t = {
+    id: id ? Number(id) : Date.now(),
+    name: document.getElementById('t-name').value.trim(),
+    unit: document.getElementById('t-unit').value.trim(),
+    phone: document.getElementById('t-phone').value.trim(),
+    rent: Number(document.getElementById('t-rent').value||0),
+    deposit: Number(document.getElementById('t-deposit').value||0),
+    start: document.getElementById('t-start').value,
+    end: document.getElementById('t-end').value,
+  };
+  // Validate lease dates
+  if(new Date(t.end) < new Date(t.start)){
+    showToast('Lease end date must be after start date.');
+    return;
+  }
+  const ix = tenants.findIndex(x=>x.id===t.id);
+  if(ix>=0){
+    tenants[ix] = {...tenants[ix], ...t};
+    showToast('Tenant updated.');
+  }else{
+    t.paidHistory = [];
+    tenants.push(t);
+    showToast('Tenant added.');
+  }
+  closeModal('modal-tenant');
+  document.getElementById('form-tenant').reset();
+  renderAll();
+}
+
+function editTenant(id){
+  const t = tenants.find(x=>x.id===id);
+  if(!t) return;
+  document.getElementById('tenant-id').value = t.id;
+  document.getElementById('t-name').value = t.name;
+  document.getElementById('t-unit').value = t.unit;
+  document.getElementById('t-phone').value = t.phone;
+  document.getElementById('t-rent').value = t.rent;
+  document.getElementById('t-deposit').value = t.deposit;
+  document.getElementById('t-start').value = t.start;
+  document.getElementById('t-end').value = t.end;
+  openModal('modal-tenant');
+}
+
+function deleteTenant(id){
+  const i = tenants.findIndex(x=>x.id===id);
+  if(i>=0){
+    tenants.splice(i,1);
+    showToast('Tenant deleted.');
+    renderAll();
+  }
+}
+
+function markVacant(id){
+  const t = tenants.find(x=>x.id===id);
+  if(!t) return;
+  t.name = '';
+  t.phone = '';
+  t.rent = 0;
+  t.deposit = 0;
+  t.start = todayStr();
+  t.end = todayStr();
+  t.paidHistory = [];
+  showToast(`Unit ${t.unit} marked vacant.`);
+  renderAll();
+}
+function fillVacant(unit){
+  document.getElementById('tenant-id').value = '';
+  document.getElementById('t-name').value = '';
+  document.getElementById('t-unit').value = unit;
+  document.getElementById('t-phone').value = '';
+  document.getElementById('t-rent').value = '';
+  document.getElementById('t-deposit').value = '';
+  document.getElementById('t-start').value = todayStr();
+  document.getElementById('t-end').value = '';
+  openModal('modal-tenant');
+}
+
+function sendReminder(id){
+  const t = tenants.find(x=>x.id===id);
+  if(!t || !t.name) { showToast('Cannot send reminder to vacant/invalid tenant.'); return; }
+  const dueDate = dueDateForMonth(t);
+  const message = `Hello ${t.name}, your rent of KES ${t.rent} is due on ${dueDate}.`;
+  alert(message);
+  reminders.push({time:new Date().toLocaleString(), tenantName:t.name, message});
+  showToast(`Reminder sent to ${t.name}`);
+  renderReminders();
+}
+
+function startSTK(id, amount){
+  const t = tenants.find(x=>x.id===id);
+  if(!t || !t.name){ showToast('Cannot pay for vacant/invalid tenant.'); return; }
+  const due = Math.max(0, amount || t.rent);
+  document.getElementById('stk-tenant-id').value = id;
+  document.getElementById('stk-amount').value = due;
+  document.getElementById('stk-pin').value = '';
+  document.getElementById('stk-details').textContent = `Requesting payment of ${fmtKES(due)} from ${t.name} (${t.phone}). Enter PIN to confirm.`;
+  openModal('modal-stk');
+}
+
+function confirmSTK(e){
+  e.preventDefault();
+  const pin = document.getElementById('stk-pin').value.trim();
+  if(pin.length < 4){ showToast('PIN seems invalid.'); return; }
+  const id = Number(document.getElementById('stk-tenant-id').value);
+  const amount = Number(document.getElementById('stk-amount').value||0);
+  const t = tenants.find(x=>x.id===id);
+  if(!t){ showToast('Tenant not found.'); closeModal('modal-stk'); return; }
+
+  // Record payment
+  const receiptNo = `R${receiptCounter++}`;
+  const date = new Date().toLocaleString();
+  const method = 'M-Pesa (Simulated)';
+  payments.push({date, receiptNo, tenantId:id, tenantName:t.name, amount, method});
+  receipts.push({receiptNo, date, tenantName:t.name, amount});
+
+  // Mark rent as paid in tenant record for this month
+  const monthKey = getMonthKey();
+  t.paidHistory = t.paidHistory || [];
+  t.paidHistory.push({monthKey, amount, date});
+
+  closeModal('modal-stk');
+  showToast(`Payment confirmed: ${fmtKES(amount)}. Receipt ${receiptNo} generated.`);
+  renderAll();
+
+  // Landlord notification
+  alert(`Landlord notification:\nReceipt ${receiptNo}\nTenant: ${t.name}\nAmount: ${fmtKES(amount)}\nDate: ${date}`);
+}
+
+function addExpense(e){
+  e.preventDefault();
+  const item = {
+    id: Date.now(),
+    type: document.getElementById('expense-type').value.trim(),
+    amount: Number(document.getElementById('expense-amount').value||0),
+    date: document.getElementById('expense-date').value || todayStr(),
+    notes: document.getElementById('expense-notes').value.trim(),
+  };
+  expenses.push(item);
+  showToast('Expense saved.');
+  e.target.reset();
+  renderAll();
+}
+function addExpenseModal(e){
+  e.preventDefault();
+  const item = {
+    id: Date.now(),
+    type: document.getElementById('expense-type-m').value.trim(),
+    amount: Number(document.getElementById('expense-amount-m').value||0),
+    date: document.getElementById('expense-date-m').value || todayStr(),
+    notes: document.getElementById('expense-notes-m').value.trim(),
+  };
+  expenses.push(item);
+  showToast('Expense saved.');
+  closeModal('modal-expense');
+  renderAll();
+}
+function deleteExpense(id){
+  const i = expenses.findIndex(x=>x.id===id);
+  if(i>=0){ expenses.splice(i,1); showToast('Expense deleted.'); renderAll(); }
+}
+
+function addTicket(e){
+  e.preventDefault();
+  const item = {
+    id: Math.floor(Math.random()*90000)+10000,
+    tenant: document.getElementById('m-tenant').value.trim(),
+    unit: document.getElementById('m-unit').value.trim(),
+    date: new Date().toLocaleString(),
+    description: `${document.getElementById('m-type').value} — ${document.getElementById('m-desc').value.trim()}`,
+    status: 'Open'
+  };
+  tickets.push(item);
+  showToast(`Ticket #${item.id} created.`);
+  e.target.reset();
+  renderTickets();
+}
+function updateTicket(id, status){
+  const t = tickets.find(x=>x.id===id);
+  if(!t) return;
+  t.status = status;
+  showToast(`Ticket #${id} updated: ${status}.`);
+  renderTickets();
+}
+
+function addProspect(e){
+  e.preventDefault();
+  const p = {
+    date: new Date().toLocaleDateString(),
+    name: document.getElementById('p-name').value.trim(),
+    phone: document.getElementById('p-phone').value.trim(),
+    unit: document.getElementById('p-unit').value.trim(),
+    budget: Number(document.getElementById('p-budget').value||0),
+    notes: document.getElementById('p-notes').value.trim(),
+  };
+  prospects.push(p);
+  showToast('Prospective tenant added.');
+  e.target.reset();
+  renderProspects();
+}
+
+/* ========= Demo seed ========= */
+function seedDemo(){
+  const demo = [
+    {name:'Jane Wambui', unit:'A-01', phone:'0712345678', rent:18000, deposit:18000, start:'2025-01-01', end:'2025-12-31'},
+    {name:'Peter Otieno', unit:'A-02', phone:'0722334455', rent:20000, deposit:20000, start:'2025-02-01', end:'2025-12-31'},
+    {name:'Vacant', unit:'A-03', phone:'', rent:0, deposit:0, start:todayStr(), end:todayStr()},
+    {name:'Mary Njeri', unit:'B-11', phone:'0799876543', rent:15000, deposit:15000, start:'2025-03-01', end:'2025-11-30'},
+  ];
+  demo.forEach(d=>{
+    const id = Date.now()+Math.floor(Math.random()*10000);
+    tenants.push({
+      id, name: d.name==='Vacant'?'':d.name, unit:d.unit, phone:d.phone, rent:d.rent, deposit:d.deposit,
+      start:d.start, end:d.end, paidHistory:[]
+    });
+  });
+  // Seed some payments and expenses
+  const jane = tenants.find(t=>t.name==='Jane Wambui');
+  if(jane){
+    jane.paidHistory.push({monthKey:getMonthKey(), amount:18000, date:new Date().toLocaleString()});
+    const receiptNo = `R${receiptCounter++}`;
+    payments.push({date:new Date().toLocaleString(), receiptNo, tenantId:jane.id, tenantName:jane.name, amount:18000, method:'M-Pesa (Simulated)'});
+    receipts.push({receiptNo, date:new Date().toLocaleString(), tenantName:jane.name, amount:18000});
+  }
+  expenses.push({id:Date.now()+1, date:todayStr(), type:'Water pump repair', amount:4500, notes:'Basement leakage fix'});
+  expenses.push({id:Date.now()+2, date:todayStr(), type:'Security', amount:12000, notes:'Monthly guard service'});
+}
+
+/* ========= Events ========= */
+document.getElementById('form-tenant').addEventListener('submit', saveTenant);
+document.getElementById('form-stk').addEventListener('submit', confirmSTK);
+document.getElementById('form-expense').addEventListener('submit', addExpense);
+document.getElementById('form-expense-modal').addEventListener('submit', addExpenseModal);
+document.getElementById('form-maintenance').addEventListener('submit', addTicket);
+document.getElementById('form-prospect').addEventListener('submit', addProspect);
+
+document.querySelectorAll('#nav-links button').forEach(b=>{
+  b.addEventListener('click', ()=>navigate(b.dataset.target));
+});
+
+/* ========= Init ========= */
+seedDemo();
+renderAll();
+</script>
+</body>
+</html>
